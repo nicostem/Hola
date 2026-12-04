@@ -641,6 +641,25 @@ class PxIcons {
     '..YYY..',
   ]);
 
+  static final bigStar = PixelArt(const [
+    '.......OO.......',
+    '.......YO.......',
+    '......YYYO......',
+    '......YYYO......',
+    '.....YWYYYO.....',
+    'OOOOOYWYYYOOOOOO',
+    '.OYYYWYYYYYYYYO.',
+    '..OYYYYYYYYYYO..',
+    '...OYYYYYYYYO...',
+    '....OYYYYYYO....',
+    '....OYYYYYYO....',
+    '...OYYYOOYYYO...',
+    '...OYYO..OYYO...',
+    '..OYO......OYO..',
+    '..OO........OO..',
+    '................',
+  ]);
+
   static final star = PixelArt(const [
     '..W..',
     '..W..',

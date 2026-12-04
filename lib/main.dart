@@ -103,7 +103,7 @@ class MainAppState extends State<MainApp> with SimpleFrameAppState, WidgetsBindi
 
   /// Catégories du menu des lunettes (le premier, Favoris, est calculé).
   late final List<MenuCat> cats = [
-    MenuCat('fav', 'Favoris', 'Favourites', PxIcons.star, HaloColor.yellow, const []),
+    MenuCat('fav', 'Favoris', 'Favourites', PxIcons.bigStar, HaloColor.yellow, const []),
     MenuCat('talk', 'Parler', 'Talk', PxIcons.translate, HaloColor.skyblue,
         [translate, subtitles, bullshit, topics, memory, meeting, prompter, vocab]),
     MenuCat('see', 'Voir', 'See', PxIcons.eye, HaloColor.cloudblue, [look, scanner, reader, photo, find]),
