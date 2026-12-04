@@ -3,6 +3,7 @@ name: Construire Hola
 on:
   push:
     branches: [main]
+    paths-ignore: ['README.md', 'docs/**', 'LICENSE']
   pull_request:
   workflow_dispatch:
 
