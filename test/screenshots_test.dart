@@ -281,11 +281,18 @@ void main() {
       ..navigating = true;
 
     // ---------------------------------------------------------- écrans des lunettes
-    await shot('01_menu_notifs', () => app.backToMenu());
-    for (final name in ['02_menu_traduction', '03_menu_bullshit', '035_menu_sujets', '04_menu_photo', '05_menu_gps']) {
+    await shot('01_menu_favoris', () => app.backToMenu());
+    for (final name in ['02_menu_parler', '03_menu_voir', '04_menu_journee', '05_menu_dehors']) {
       await shot(name, () => app.debugInput(inDown));
     }
-    await shot('06_menu_retour', () => app.debugInput(inDown));
+    await shot('06_menu_voir_detail', () async {
+      await app.debugInput(inDown); // -> Favoris
+      await app.debugInput(inDown); // -> Parler
+      await app.debugInput(inDown); // -> Voir
+      await app.debugInput(inClick);
+    });
+    await shot('07_menu_voir_scanner', () => app.debugInput(inDown));
+    await shot('08_menu_retour_categories', () => app.debugInput(inTriple));
 
     await shot('10_notifs_attente', () => app.notifs.idle());
     await shot('11_notifs_message', () async {

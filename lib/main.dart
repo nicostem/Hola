@@ -101,6 +101,42 @@ class MainAppState extends State<MainApp> with SimpleFrameAppState, WidgetsBindi
     prompter, agenda, checklist, find, music, weather, compass, timer, photo, gps, //
   ];
 
+  /// Catégories du menu des lunettes (le premier, Favoris, est calculé).
+  late final List<MenuCat> cats = [
+    MenuCat('fav', 'Favoris', 'Favourites', PxIcons.star, HaloColor.yellow, const []),
+    MenuCat('talk', 'Parler', 'Talk', PxIcons.translate, HaloColor.skyblue,
+        [translate, subtitles, bullshit, topics, memory, meeting, prompter, vocab]),
+    MenuCat('see', 'Voir', 'See', PxIcons.eye, HaloColor.cloudblue, [look, scanner, reader, photo, find]),
+    MenuCat('day', 'Ma journée', 'My day', PxIcons.calendar, HaloColor.orange, [notifs, calls, agenda, checklist, timer, music]),
+    MenuCat('out', 'Dehors', 'Outside', PxIcons.compass, HaloColor.green, [gps, compass, weather]),
+  ];
+  bool menuCats = true; // menu par catégories (sinon : tous les modes en cercle)
+  MenuCat? _cat; // catégorie ouverte (null = liste des catégories)
+  int _catIndex = 0;
+
+  List<HaloModule> modsOf(MenuCat c) {
+    if (c.id != 'fav') return c.mods.where((m) => !hidden.contains(m.id)).toList();
+    final used = menuModules.where((m) => (usage[m.id] ?? 0) > 0).take(5).toList();
+    if (used.length >= 3) return used;
+    return [...used, ...[notifs, translate, look, timer, photo].where((m) => !used.contains(m) && !hidden.contains(m.id))].take(5).toList();
+  }
+
+  List<MenuCat> get menuCatList => cats.where((c) => modsOf(c).isNotEmpty).toList();
+
+  /// Les modes affichés au niveau du menu où l'on est.
+  List<HaloModule> get _menuList => menuCats ? (_cat == null ? const [] : modsOf(_cat!)) : menuModules;
+
+  /// Place le curseur du menu sur un mode (dans sa catégorie).
+  void _focus(HaloModule m) {
+    if (menuCats) {
+      if (_cat == null || !modsOf(_cat!).contains(m)) {
+        _cat = cats.skip(1).where((c) => c.mods.contains(m)).firstOrNull;
+      }
+      _catIndex = _cat == null ? 0 : math.max(0, menuCatList.indexOf(_cat!));
+    }
+    _menuIndex = math.max(0, _menuList.indexOf(m));
+  }
+
   /// Nombre d'ouvertures de chaque mode (pour trier le menu).
   Map<String, int> usage = {};
   bool sortByUsage = true;
@@ -284,7 +320,8 @@ class MainAppState extends State<MainApp> with SimpleFrameAppState, WidgetsBindi
     }
     final found = modules.where((m) => m.id == lastId);
     _lastModule = found.isEmpty ? null : found.first;
-    _menuIndex = _lastModule == null ? 0 : math.max(0, menuModules.indexOf(_lastModule!));
+    menuCats = prefs.getBool('menuCats') ?? true;
+    if (_lastModule != null) _focus(_lastModule!);
     try {
       _crash = await voice.tts.lastCrash();
     } catch (_) {}
@@ -739,7 +776,12 @@ class MainAppState extends State<MainApp> with SimpleFrameAppState, WidgetsBindi
       if (_active != null) {
         await backToMenu();
       } else if (_onHome) {
+        _cat = null; // depuis l'accueil : la liste des catégories
         await backToMenu();
+      } else if (menuCats && _cat != null) {
+        _cat = null; // sous-menu -> catégories
+        unawaited(glasses.sound(sndBlip));
+        await _showMenu();
       } else {
         await showHome();
       }
@@ -759,17 +801,28 @@ class MainAppState extends State<MainApp> with SimpleFrameAppState, WidgetsBindi
     }
     if (a == null) {
       // dans le menu
+      final atCats = menuCats && _cat == null;
+      final n = atCats ? menuCatList.length : _menuList.length;
       switch (k) {
         case inUp:
-          _menuIndex = (_menuIndex - 1 + menuModules.length) % menuModules.length;
-          unawaited(glasses.sound(sndBlip));
-          await _showMenu();
         case inDown:
-          _menuIndex = (_menuIndex + 1) % menuModules.length;
+          final d = k == inUp ? -1 : 1;
+          if (atCats) {
+            _catIndex = (_catIndex + d + n) % n;
+          } else {
+            _menuIndex = (_menuIndex + d + n) % n;
+          }
           unawaited(glasses.sound(sndBlip));
           await _showMenu();
         case inClick:
-          await openModule(menuModules[_menuIndex.clamp(0, menuModules.length - 1)]);
+          if (atCats) {
+            _cat = menuCatList[_catIndex.clamp(0, n - 1)];
+            _menuIndex = 0;
+            unawaited(glasses.sound(sndPickup));
+            await _showMenu();
+          } else {
+            await openModule(_menuList[_menuIndex.clamp(0, n - 1)]);
+          }
         case inDouble:
         case inTap:
           await _showMenu();
@@ -802,7 +855,7 @@ class MainAppState extends State<MainApp> with SimpleFrameAppState, WidgetsBindi
     unawaited(prefs.setString('usage', jsonEncode(usage)));
     glasses.tag = m.id;
     _lastModule = m;
-    _menuIndex = math.max(0, menuModules.indexOf(m));
+    _focus(m);
     await prefs.setString('lastModule', m.id);
     refresh();
     note('▶ ${m.title}');
@@ -823,7 +876,7 @@ class MainAppState extends State<MainApp> with SimpleFrameAppState, WidgetsBindi
     _onHome = false;
     glasses.tag = 'menu';
     if (old != null) {
-      _menuIndex = math.max(0, menuModules.indexOf(old));
+      _focus(old);
       await old.exit();
       note('◀ Menu');
     }
@@ -1035,7 +1088,10 @@ class MainAppState extends State<MainApp> with SimpleFrameAppState, WidgetsBindi
   /// petit tout autour de l'anneau (ils tournent quand on penche la tête).
   Future<void> _showMenu() {
     glasses.tag = 'menu';
-    final menu = menuModules;
+    if (menuCats && _cat != null && modsOf(_cat!).isEmpty) _cat = null;
+    if (menuCats && _cat == null) return _showCats();
+    final menu = _menuList;
+    final inCat = menuCats ? _cat : null;
     final n = menu.length;
     _menuIndex = _menuIndex.clamp(0, n - 1);
     final cur = menu[_menuIndex];
@@ -1056,8 +1112,40 @@ class MainAppState extends State<MainApp> with SimpleFrameAppState, WidgetsBindi
       labels: [
         Label(cur.title, 128, 124, HaloColor.white, 24, font: HaloFont.arcade),
         Label(cur.tagline, 128, 156, HaloColor.grey, 13, maxWidth: 142),
-        if (glasses.battery >= 0)
+        if (inCat != null)
+          Label('${inCat.title} · ${_menuIndex + 1}/$n', 128, 180, inCat.color, 11, maxWidth: 120)
+        else if (glasses.battery >= 0)
           Label('${glasses.battery} %', 128, 178, glasses.battery <= 15 ? HaloColor.red : HaloColor.green, 11, maxWidth: 60),
+      ],
+    );
+  }
+
+  /// Premier niveau : les catégories (Favoris, Parler, Voir, Ma journée, Dehors).
+  Future<void> _showCats() {
+    final list = menuCatList;
+    final n = list.length;
+    _catIndex = _catIndex.clamp(0, n - 1);
+    final cur = list[_catIndex];
+    final arts = <Art>[Art(cur.icon, 96, 50, scale: 4)];
+    for (var i = 1; i < n; i++) {
+      final c = list[(_catIndex + i) % n];
+      final a = (i * 360 / n) * math.pi / 180;
+      const r = 96.0;
+      final cx = 128 + r * math.sin(a), cy = 128 - r * math.cos(a);
+      final sz = c.icon.width * 2;
+      arts.add(Art(c.icon, (cx - sz / 2).round(), (cy - sz / 2).round(), scale: 2));
+    }
+    final mods = modsOf(cur);
+    return glasses.show(
+      const [],
+      arcs: haloRing(cur.color, at: 0, span: 64),
+      arts: arts,
+      shapes: sparkles(0, color: cur.color),
+      labels: [
+        Label(cur.title, 128, 124, HaloColor.white, 24, font: HaloFont.arcade),
+        Label(mods.map((m) => m.title).join(' · '), 128, 156, HaloColor.grey, 12, maxWidth: 150),
+        if (glasses.battery >= 0)
+          Label('${glasses.battery} %', 128, 194, glasses.battery <= 15 ? HaloColor.red : HaloColor.green, 11, maxWidth: 60),
       ],
     );
   }
@@ -1288,7 +1376,21 @@ class MainAppState extends State<MainApp> with SimpleFrameAppState, WidgetsBindi
               if (busy)
                 const SizedBox(width: 22, height: 22, child: CircularProgressIndicator(strokeWidth: 3, color: Px.gold))
               else if (ok) ...[
-                Expanded(child: PxButton(t('Menu des lunettes', 'Glasses menu'), small: true, color: Px.gold, onPressed: backToMenu)),
+                Expanded(child: PxButton(t('Menu', 'Menu'), small: true, color: Px.gold, onPressed: () {
+                  _cat = null;
+                  backToMenu();
+                })),
+                const SizedBox(width: 8),
+                Expanded(child: PxButton(t('Accueil', 'Home'), small: true, color: Px.gold, onPressed: () async {
+                  final a = _active;
+                  if (a != null) {
+                    _active = null;
+                    await a.exit();
+                    await prefs.remove('lastModule');
+                  }
+                  await showHome();
+                  refresh();
+                })),
                 const SizedBox(width: 8),
                 PxButton(t('Couper', 'Disconnect'), small: true, color: Px.dark2, onPressed: _disconnect),
               ] else ...[
@@ -1375,8 +1477,15 @@ class MainAppState extends State<MainApp> with SimpleFrameAppState, WidgetsBindi
           )),
         ),
       _hero(),
-      SectionTitle(t('Modes', 'Modes'), trailing: '${menuModules.length}'),
-      ...menuModules.map(_modeCard),
+      if (!menuCats) ...[
+        SectionTitle(t('Modes', 'Modes'), trailing: '${menuModules.length}'),
+        ...menuModules.map(_modeCard),
+      ] else
+        for (final c in cats.skip(1))
+          if (modsOf(c).isNotEmpty) ...[
+            SectionTitle(c.title, trailing: '${modsOf(c).length}'),
+            ...modsOf(c).map(_modeCard),
+          ],
       if (hidden.isNotEmpty)
         PxCard(
           padding: const EdgeInsets.all(12),
@@ -1781,6 +1890,22 @@ class MainAppState extends State<MainApp> with SimpleFrameAppState, WidgetsBindi
       SectionTitle(t('Modes dans le menu des lunettes', 'Modes in the glasses menu'), trailing: '${menuModules.length}/${modules.length}'),
       PxCard(
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          PxSwitch(
+            label: t('Menu par catégories', 'Menu by category'),
+            help: t('Favoris, Parler, Voir, Ma journée, Dehors : un clic ouvre la catégorie, 3 clics y reviennent.',
+                'Favourites, Talk, See, My day, Outside: one click opens the category, 3 clicks go back.'),
+            value: menuCats,
+            onChanged: (v) {
+              setState(() {
+                menuCats = v;
+                _cat = null;
+                _menuIndex = 0;
+              });
+              prefs.setBool('menuCats', v);
+              if (running && _active == null && !_onHome) unawaited(_showMenu());
+            },
+          ),
+          const SizedBox(height: 6),
           Text(t('Masque ceux que tu n’utilises pas : le menu reste court. Les appels, notifications et rappels s’affichent quand même par-dessus.',
                   'Hide the ones you don’t use to keep the menu short. Calls, notifications and reminders still pop up on top.'),
               style: Px.body(13, color: Px.sub)),
@@ -2161,4 +2286,14 @@ class MainAppState extends State<MainApp> with SimpleFrameAppState, WidgetsBindi
       ),
     );
   }
+}
+
+/// Une catégorie du menu des lunettes.
+class MenuCat {
+  MenuCat(this.id, this.fr, this.en, this.icon, this.color, this.mods);
+  final String id, fr, en;
+  final PixelArt icon;
+  final int color;
+  final List<HaloModule> mods;
+  String get title => I18n.en ? en : fr;
 }
