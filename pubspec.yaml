@@ -1,0 +1,66 @@
+name: hello_halo
+description: "Hola : l'app centrale des lunettes Brilliant Labs Halo (notifications, traduction, Bullshit-o-mètre, photo, GPS). Sans token, tout sur le téléphone."
+publish_to: 'none'
+version: 1.0.0+1
+
+environment:
+  sdk: '>=3.6.0 <4.0.0'
+
+dependencies:
+  flutter:
+    sdk: flutter
+  simple_brilliant_app:
+    git:
+      url: https://github.com/brilliantlabsAR/brilliant_sdk.git
+      path: flutter/packages/simple_brilliant_app
+  brilliant_ble:
+    git:
+      url: https://github.com/brilliantlabsAR/brilliant_sdk.git
+      path: flutter/packages/brilliant_ble
+  brilliant_msg:
+    git:
+      url: https://github.com/brilliantlabsAR/brilliant_sdk.git
+      path: flutter/packages/brilliant_msg
+  sherpa_onnx: ^2.0.3
+  path_provider: any
+  shared_preferences: any
+  http: any
+  logging: any
+  image: ^4.5.2
+
+dependency_overrides:
+  brilliant_ble:
+    git:
+      url: https://github.com/brilliantlabsAR/brilliant_sdk.git
+      path: flutter/packages/brilliant_ble
+  brilliant_msg:
+    git:
+      url: https://github.com/brilliantlabsAR/brilliant_sdk.git
+      path: flutter/packages/brilliant_msg
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^3.0.0
+
+flutter:
+  uses-material-design: true
+  assets:
+    - packages/brilliant_msg/lua/data.min.lua
+    - packages/brilliant_msg/lua/code.min.lua
+    - packages/brilliant_msg/lua/audio.min.lua
+    - packages/brilliant_msg/lua/camera.min.lua
+    - assets/frame_app.lua
+  fonts:
+    - family: Sora
+      fonts:
+        - asset: assets/fonts/Sora.ttf
+    - family: Inter
+      fonts:
+        - asset: assets/fonts/Inter.ttf
+    - family: Pixel
+      fonts:
+        - asset: assets/fonts/PixelifySans.ttf
+    - family: Arcade
+      fonts:
+        - asset: assets/fonts/PressStart2P-Regular.ttf

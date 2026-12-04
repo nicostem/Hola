@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Écran de lancement : fond nuit + icône pixel art au centre -->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item><color android:color="#100C1A" /></item>
+    <item android:width="144dp" android:height="144dp" android:gravity="center"
+        android:drawable="@drawable/ic_launcher_foreground" />
+</layer-list>

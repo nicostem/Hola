@@ -1,0 +1,55 @@
+name: Captures d'écran
+
+on:
+  workflow_dispatch:
+    inputs:
+      lang:
+        description: 'Langue des captures (fr ou en)'
+        default: 'fr'
+
+permissions:
+  contents: write
+
+jobs:
+  captures:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+
+      - name: Dépendances
+        run: flutter pub get
+
+      - name: Écrans du téléphone + enregistrement des écrans des lunettes
+        run: flutter test test/screenshots_test.dart --update-goldens ${{ inputs.lang == 'en' && '--dart-define=SHOTS_EN=true' || '' }}
+
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+
+      - name: Écrans des lunettes rejoués dans l'émulateur Halo
+        run: |
+          pip install -q halo-emulator brilliant-msg brilliant-ble pillow
+          SDL_VIDEODRIVER=dummy python tools/render_halo_screens.py build/halo_screens screenshots
+          cp test/goldens/phone_*.png screenshots/
+          ls -la screenshots
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: captures
+          path: screenshots/
+
+      - name: Publier les images sur la branche « captures-images »
+        run: |
+          mkdir -p /tmp/out && cp screenshots/*.png /tmp/out/
+          cd /tmp/out
+          git init -q -b captures-images
+          git config user.name "github-actions"
+          git config user.email "github-actions@users.noreply.github.com"
+          git add . && git commit -qm "Captures d'écran"
+          git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" HEAD:captures-images${{ inputs.lang == 'en' && '-en' || '' }}

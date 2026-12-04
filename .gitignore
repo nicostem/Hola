@@ -1,0 +1,17 @@
+*.iml
+.dart_tool/
+.flutter-plugins
+.flutter-plugins-dependencies
+.idea/
+.packages
+__pycache__/
+android/.gradle/
+android/app/.cxx/
+android/local.properties
+build/
+pubspec.lock
+
+# clés de signature : jamais dans le dépôt
+*.jks
+*.keystore
+key.properties
