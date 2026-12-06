@@ -120,6 +120,18 @@ class MainActivity : FlutterActivity() {
                     PhoneNotifications.sink = null
                 }
             })
+        // Montre (Wear OS) : télécommande du menu des lunettes
+        WatchBridge.start(this)
+        EventChannel(flutterEngine.dartExecutor.binaryMessenger, "fr.halonotifications/watch")
+            .setStreamHandler(object : EventChannel.StreamHandler {
+                override fun onListen(arguments: Any?, events: EventChannel.EventSink) {
+                    WatchBridge.sink = { events.success(it) }
+                }
+
+                override fun onCancel(arguments: Any?) {
+                    WatchBridge.sink = null
+                }
+            })
         EventChannel(flutterEngine.dartExecutor.binaryMessenger, "fr.halonotifications/heading")
             .setStreamHandler(object : EventChannel.StreamHandler {
                 private var listener: android.hardware.SensorEventListener? = null
@@ -217,6 +229,10 @@ class MainActivity : FlutterActivity() {
                 }
                 "updateWidget" -> {
                     HolaWidget.save(this, call.argument<String>("title") ?: "Hola", call.argument<String>("line") ?: "")
+                    result.success(true)
+                }
+                "watchStatus" -> {
+                    WatchBridge.status(call.arguments as? String ?: "")
                     result.success(true)
                 }
                 "phoneBattery" -> {

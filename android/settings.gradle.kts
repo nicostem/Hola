@@ -23,3 +23,4 @@ plugins {
 }
 
 include(":app")
+include(":wear") // app montre (Wear OS) : télécommande des lunettes
