@@ -62,6 +62,7 @@ void main() {
 final _log = Logger('Hola');
 const appVersion = About.appVersion;
 const _events = EventChannel('fr.halonotifications/events');
+const _watch = EventChannel('fr.halonotifications/watch');
 
 class MainApp extends StatefulWidget {
   const MainApp({super.key});
@@ -212,6 +213,7 @@ class MainAppState extends State<MainApp> with SimpleFrameAppState, WidgetsBindi
   }
 
   StreamSubscription? _notifSubs;
+  StreamSubscription? _watchSubs;
   StreamSubscription<List<int>>? _dataSubs;
   StreamSubscription<String>? _printSubs;
   Timer? _linkTimer, _wearTimer;
@@ -237,6 +239,7 @@ class MainAppState extends State<MainApp> with SimpleFrameAppState, WidgetsBindi
   void dispose() {
     WidgetsBinding.instance.removeObserver(this);
     _notifSubs?.cancel();
+    _watchSubs?.cancel();
     _dataSubs?.cancel();
     _printSubs?.cancel();
     _linkTimer?.cancel();
@@ -253,6 +256,7 @@ class MainAppState extends State<MainApp> with SimpleFrameAppState, WidgetsBindi
   @override
   void refresh() {
     if (mounted) setState(() {});
+    if (_watchSeen) _sendWatchStatus();
   }
 
   @override
@@ -327,6 +331,7 @@ class MainAppState extends State<MainApp> with SimpleFrameAppState, WidgetsBindi
     } catch (_) {}
     setState(() => _ready = true);
 
+    _watchSubs = _watch.receiveBroadcastStream().listen((e) => unawaited(_onWatch(e as String)), onError: (Object e) => _log.warning('montre : $e'));
     _notifSubs = _events.receiveBroadcastStream().listen((e) {
       final m = e as Map;
       switch (m['type']) {
@@ -761,9 +766,51 @@ class MainAppState extends State<MainApp> with SimpleFrameAppState, WidgetsBindi
     }
   }
 
-  Future<void> _onInput(int kind) async {
+  // ------------------------------------------------------------ montre (Wear OS)
+
+  bool _watchSeen = false; // une montre a parlé : on lui envoie l'état du menu
+  String _watchSent = '';
+
+  /// Commande de la montre : lunette rotative, toucher, touche Retour.
+  Future<void> _onWatch(String cmd) async {
+    _watchSeen = true;
+    const kinds = {'prev': inUp, 'next': inDown, 'ok': inClick, 'long': inLong, 'double': inDouble, 'back': inTriple};
+    final k = kinds[cmd];
+    if (k != null && running) {
+      glasses.forgetShown(); // l'écran repart même identique (réveille les lunettes en veille)
+      await _onInput(k, fromWatch: true);
+    }
+    _sendWatchStatus(force: true);
+  }
+
+  /// Ce que la montre affiche : le mode sélectionné (grand) et où l'on est (petit).
+  String get _watchLabel {
+    if (!running) return '${t('Lunettes', 'Glasses')}\n${t('non connectées', 'not connected')}';
+    final a = _active;
+    if (a != null) return '${a.title}\n${t('ouvert · retour = menu', 'open · back = menu')}';
+    if (_onHome) return '${t('Accueil', 'Home')}\n${t('toucher = menu', 'tap = menu')}';
+    if (menuCats && _cat == null) {
+      final l = menuCatList;
+      if (l.isEmpty) return 'Menu';
+      final i = _catIndex.clamp(0, l.length - 1);
+      return '${l[i].title}\n${i + 1}/${l.length}';
+    }
+    final l = _menuList;
+    if (l.isEmpty) return 'Menu';
+    final i = _menuIndex.clamp(0, l.length - 1);
+    return '${l[i].title}\n${menuCats && _cat != null ? '${_cat!.title} · ' : ''}${i + 1}/${l.length}';
+  }
+
+  void _sendWatchStatus({bool force = false}) {
+    final s = _watchLabel;
+    if (!force && s == _watchSent) return;
+    _watchSent = s;
+    unawaited(native.invokeMethod('watchStatus', s).catchError((_) => null));
+  }
+
+  Future<void> _onInput(int kind, {bool fromWatch = false}) async {
     var k = kind;
-    if (tiltInvert && (k == inUp || k == inDown)) k = k == inUp ? inDown : inUp;
+    if (!fromWatch && tiltInvert && (k == inUp || k == inDown)) k = k == inUp ? inDown : inUp;
     if (await glasses.wakeMic()) note(t('🎙 Micro rallumé', '🎙 Mic back on'));
     if (k == inWake) {
       await glasses.resend();
