@@ -24,6 +24,7 @@ import 'modules/bullshit.dart';
 import 'modules/calls.dart';
 import 'modules/checklist.dart';
 import 'modules/compass.dart';
+import 'modules/cards.dart';
 import 'modules/find.dart';
 import 'modules/look.dart';
 import 'modules/meeting.dart';
@@ -96,8 +97,9 @@ class MainAppState extends State<MainApp> with SimpleFrameAppState, WidgetsBindi
   final look = LookModule();
   final scanner = ScannerModule();
   final find = FindModule();
+  final cards = CardsModule();
   late final List<HaloModule> modules = [
-    notifs, calls, translate, subtitles, reader, look, scanner, bullshit, topics, memory, meeting, vocab, //
+    notifs, calls, translate, subtitles, reader, look, scanner, cards, bullshit, topics, memory, meeting, vocab, //
     prompter, agenda, checklist, find, music, weather, compass, timer, photo, gps, //
   ];
 
@@ -106,7 +108,7 @@ class MainAppState extends State<MainApp> with SimpleFrameAppState, WidgetsBindi
     MenuCat('fav', 'Favoris', 'Favourites', PxIcons.bigStar, HaloColor.yellow, const []),
     MenuCat('talk', 'Parler', 'Talk', PxIcons.translate, HaloColor.skyblue,
         [translate, subtitles, bullshit, topics, memory, meeting, prompter, vocab]),
-    MenuCat('see', 'Voir', 'See', PxIcons.eye, HaloColor.cloudblue, [look, scanner, reader, photo, find]),
+    MenuCat('see', 'Voir', 'See', PxIcons.eye, HaloColor.cloudblue, [look, scanner, cards, reader, photo, find]),
     MenuCat('day', 'Ma journée', 'My day', PxIcons.calendar, HaloColor.orange, [notifs, calls, agenda, checklist, timer, music]),
     MenuCat('out', 'Dehors', 'Outside', PxIcons.compass, HaloColor.green, [gps, compass, weather]),
   ];

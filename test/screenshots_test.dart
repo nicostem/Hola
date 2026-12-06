@@ -17,6 +17,7 @@ import 'package:hello_halo/engines/memory_store.dart';
 import 'package:hello_halo/engines/phrases.dart';
 import 'package:hello_halo/engines/topics.dart';
 import 'package:hello_halo/modules/compass.dart';
+import 'package:hello_halo/modules/cards.dart';
 import 'package:hello_halo/modules/find.dart';
 import 'package:hello_halo/modules/scanner.dart';
 import 'package:hello_halo/modules/weather.dart';
@@ -433,6 +434,11 @@ void main() {
       app.meeting.lines.addAll([L('On valide le budget du salon pour mars.', 'We approve the trade-show budget for March.')]);
       await app.meeting.redraw();
       app.meeting.recording = false;
+    });
+    await shot('91_cote_carte', () async {
+      app.cards.matches = [CardHit(id: 'sv03.5-006', name: L('Dracaufeu-ex', 'Charizard ex'), set: '151', number: '006/165', rarity: 'Double Rare', prices: {'trend': 38.5, 'avg30': 41.2, 'low': 29.9})];
+      app.cards.screen = 'card';
+      await app.cards.redraw();
     });
     await shot('89_ou_jai_mis', () async {
       final s = Spot('demo.jpg', L('Clés de la voiture', 'Car keys'), DateTime.now().subtract(const Duration(hours: 2)));
