@@ -239,9 +239,26 @@ class Glasses {
   /// Si défini : le micro du téléphone remplace celui des lunettes.
   Future<void> Function(bool on)? micOverride;
 
+  /// Mouvements de tête autorisés pour naviguer (faux : réglage coupé, ou montre en main).
+  /// Le réveil de l'écran par un mouvement de tête n'est pas concerné.
+  bool tiltAllowed = true;
+  bool _wantTilt = false, _wantCamera = false;
+  int _wantThreshold = 18;
+
   /// Mode des lunettes : navigation par la tête (menu) et caméra allumée.
-  Future<void> mode({required bool tilt, int threshold = 18, bool camera = false}) =>
-      _send(msgMode, Uint8List.fromList([tilt ? 1 : 0, threshold.clamp(5, 60), camera ? 1 : 0]));
+  Future<void> mode({required bool tilt, int threshold = 18, bool camera = false}) {
+    _wantTilt = tilt;
+    _wantThreshold = threshold;
+    _wantCamera = camera;
+    return _send(msgMode, Uint8List.fromList([tilt && tiltAllowed ? 1 : 0, threshold.clamp(5, 60), camera ? 1 : 0]));
+  }
+
+  /// Autorise ou coupe la navigation par la tête, sans changer le reste du mode.
+  Future<void> setTiltAllowed(bool v) async {
+    if (v == tiltAllowed) return;
+    tiltAllowed = v;
+    if (connected) await mode(tilt: _wantTilt, threshold: _wantThreshold, camera: _wantCamera);
+  }
 
   /// Prend une photo ; [quality] 0 (très basse) .. 4 (très haute).
   Future<void> photo({int quality = 3}) => _send(msgPhoto, Uint8List.fromList([quality.clamp(0, 4)]));

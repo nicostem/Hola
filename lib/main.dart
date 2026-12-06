@@ -191,6 +191,7 @@ class MainAppState extends State<MainApp> with SimpleFrameAppState, WidgetsBindi
   int sleepSecs = 30; // veille de l'écran (0 = jamais)
   int wakeDegrees = 4; // mouvement de tête qui rallume l'écran
   bool tiltInvert = false;
+  bool tiltNav = true; // mouvements de tête pour naviguer (le réveil de l'écran reste actif)
   bool resumeLast = true;
 
   // ne pas déranger
@@ -246,6 +247,7 @@ class MainAppState extends State<MainApp> with SimpleFrameAppState, WidgetsBindi
     _printSubs?.cancel();
     _linkTimer?.cancel();
     _wearTimer?.cancel();
+    _watchTimer?.cancel();
     voice.dispose();
     super.dispose();
   }
@@ -306,6 +308,8 @@ class MainAppState extends State<MainApp> with SimpleFrameAppState, WidgetsBindi
     };
     wakeDegrees = prefs.getInt('wakeDegrees') ?? 4;
     tiltInvert = prefs.getBool('tiltInvert') ?? false;
+    tiltNav = prefs.getBool('tiltNav') ?? true;
+    glasses.tiltAllowed = tiltNav;
     resumeLast = prefs.getBool('resumeLast') ?? true;
     glasses
       ..soundOn = prefs.getBool('soundOn') ?? true
@@ -760,7 +764,7 @@ class MainAppState extends State<MainApp> with SimpleFrameAppState, WidgetsBindi
       case msgMic:
         if (data.length > 1) _active?.onMicState(data[1]);
       case msgInput:
-        if (data.length > 1) unawaited(_onInput(data[1]));
+        if (data.length > 1) unawaited(_onInput(data[1], fromGlasses: true));
       case msgPhotoChunk:
       case msgPhotoEnd:
         _snap.onData(data);
@@ -771,48 +775,109 @@ class MainAppState extends State<MainApp> with SimpleFrameAppState, WidgetsBindi
   // ------------------------------------------------------------ montre (Wear OS)
 
   bool _watchSeen = false; // une montre a parlé : on lui envoie l'état du menu
+  bool _watchOpen = false; // l'app de la montre est à l'écran : la tête ne navigue plus
   String _watchSent = '';
+  Timer? _watchTimer; // sans nouvelles de la montre (app fermée brutalement) : la tête reprend la main
 
-  /// Commande de la montre : lunette rotative, toucher, touche Retour.
+  /// La tête navigue seulement si le réglage le permet et que la montre n'est pas en main.
+  void _applyTilt() => unawaited(glasses.setTiltAllowed(tiltNav && !_watchOpen));
+
+  /// Commande de la montre : lunette rotative, glissements, toucher, touche Retour.
   Future<void> _onWatch(String cmd) async {
     _watchSeen = true;
+    final open = cmd != 'bye';
+    _watchTimer?.cancel();
+    if (open) {
+      _watchTimer = Timer(const Duration(minutes: 3), () {
+        _watchOpen = false;
+        _applyTilt();
+      });
+    }
+    if (open != _watchOpen) {
+      _watchOpen = open;
+      _applyTilt();
+    }
     const kinds = {'prev': inUp, 'next': inDown, 'ok': inClick, 'long': inLong, 'double': inDouble, 'back': inTriple};
     final k = kinds[cmd];
     if (k != null && running) {
       glasses.forgetShown(); // l'écran repart même identique (réveille les lunettes en veille)
       await _onInput(k, fromWatch: true);
     }
-    _sendWatchStatus(force: true);
+    if (open) _sendWatchStatus(force: true);
   }
 
-  /// Ce que la montre affiche : le mode sélectionné (grand) et où l'on est (petit).
-  String get _watchLabel {
-    if (!running) return '${t('Lunettes', 'Glasses')}\n${t('non connectées', 'not connected')}';
-    final a = _active;
-    if (a != null) return '${a.title}\n${t('ouvert · retour = menu', 'open · back = menu')}';
-    if (_onHome) return '${t('Accueil', 'Home')}\n${t('toucher = menu', 'tap = menu')}';
-    if (menuCats && _cat == null) {
+  static Map<String, Object> _watchItem(String title, PixelArt icon, int color) =>
+      {'t': title, 'i': icon.rows, 'c': HaloColor.rgb(color)};
+
+  /// Ce que la montre affiche (JSON) : le même anneau de pictos que dans les lunettes.
+  String get _watchState {
+    final back = t('Retour', 'Back');
+    Map<String, Object?> st;
+    if (!running) {
+      st = {'screen': 'off', 'title': t('Lunettes', 'Glasses'), 'sub': t('non connectées', 'not connected')};
+    } else if (_active case final a?) {
+      st = {
+        'screen': 'module',
+        'title': a.title,
+        'sub': a.tagline,
+        'items': [_watchItem(a.title, a.icon, a.haloColor)],
+        'index': 0,
+        'hint': t('◀ ▶ pages · toucher = clic', '◀ ▶ pages · tap = click'),
+        'back': t('Menu', 'Menu'),
+      };
+    } else if (_onHome) {
+      st = {
+        'screen': 'home',
+        'title': t('Accueil', 'Home'),
+        'sub': t('toucher = menu', 'tap = menu'),
+        'items': [_watchItem('Hola', PxIcons.home, HaloColor.skyblue)],
+        'index': 0,
+        'back': back,
+      };
+    } else if (menuCats && _cat == null) {
       final l = menuCatList;
-      if (l.isEmpty) return 'Menu';
-      final i = _catIndex.clamp(0, l.length - 1);
-      return '${l[i].title}\n${i + 1}/${l.length}';
+      final i = l.isEmpty ? 0 : _catIndex.clamp(0, l.length - 1);
+      st = {
+        'screen': 'cats',
+        'title': l.isEmpty ? 'Menu' : l[i].title,
+        'sub': l.isEmpty ? '' : modsOf(l[i]).map((m) => m.title).join(' · '),
+        'pos': '${i + 1}/${l.length}',
+        'items': [for (final c in l) _watchItem(c.title, c.icon, c.color)],
+        'index': i,
+        'back': t('Accueil', 'Home'),
+      };
+    } else {
+      final l = _menuList;
+      final i = l.isEmpty ? 0 : _menuIndex.clamp(0, l.length - 1);
+      final cat = menuCats ? _cat : null;
+      st = {
+        'screen': 'menu',
+        'title': l.isEmpty ? 'Menu' : l[i].title,
+        'sub': l.isEmpty ? '' : l[i].tagline,
+        'pos': '${cat != null ? '${cat.title} · ' : ''}${i + 1}/${l.length}',
+        'items': [for (final m in l) _watchItem(m.title, m.icon, m.haloColor)],
+        'index': i,
+        'back': cat != null ? t('Catégories', 'Categories') : t('Accueil', 'Home'),
+      };
     }
-    final l = _menuList;
-    if (l.isEmpty) return 'Menu';
-    final i = _menuIndex.clamp(0, l.length - 1);
-    return '${l[i].title}\n${menuCats && _cat != null ? '${_cat!.title} · ' : ''}${i + 1}/${l.length}';
+    st['tilt'] = glasses.tiltAllowed;
+    return jsonEncode(st);
   }
 
   void _sendWatchStatus({bool force = false}) {
-    final s = _watchLabel;
+    if (!_watchOpen && !force) return;
+    final s = _watchState;
     if (!force && s == _watchSent) return;
     _watchSent = s;
     unawaited(native.invokeMethod('watchStatus', s).catchError((_) => null));
   }
 
-  Future<void> _onInput(int kind, {bool fromWatch = false}) async {
+  Future<void> _onInput(int kind, {bool fromWatch = false, bool fromGlasses = false}) async {
     var k = kind;
-    if (!fromWatch && tiltInvert && (k == inUp || k == inDown)) k = k == inUp ? inDown : inUp;
+    if (fromGlasses && (k == inUp || k == inDown)) {
+      if (!glasses.tiltAllowed) return; // tête coupée (réglage ou montre en main)
+      if (tiltInvert) k = k == inUp ? inDown : inUp;
+    }
     if (await glasses.wakeMic()) note(t('🎙 Micro rallumé', '🎙 Mic back on'));
     if (k == inWake) {
       await glasses.resend();
@@ -1209,6 +1274,7 @@ class MainAppState extends State<MainApp> with SimpleFrameAppState, WidgetsBindi
     await prefs.setBool('smoothText', HaloFonts.smooth);
     await prefs.setInt('tiltThreshold', tiltThreshold);
     await prefs.setBool('tiltInvert', tiltInvert);
+    await prefs.setBool('tiltNav', tiltNav);
     await prefs.setBool('resumeLast', resumeLast);
     await prefs.setInt('sleepSecs', sleepSecs);
     await prefs.setBool('dndSchedule', dndSchedule);
@@ -2071,7 +2137,18 @@ class MainAppState extends State<MainApp> with SimpleFrameAppState, WidgetsBindi
             onChanged: (v) => setState(() => tiltThreshold = v.round()),
             onChangeEnd: (_) async {
               await _saveSettings();
-              if (running && _active == null) await glasses.mode(tilt: true, threshold: tiltThreshold);
+              if (running && _active == null) await glasses.mode(tilt: !_onHome, threshold: tiltThreshold);
+            },
+          ),
+          PxSwitch(
+            label: t('Naviguer avec la tête', 'Navigate with head tilt'),
+            help: t('Lever ou baisser la tête change de mode ou de page. Coupé automatiquement quand l’app de la montre est ouverte. Le réveil de l’écran par un mouvement reste actif.',
+                'Looking up or down changes mode or page. Turned off automatically while the watch app is open. Waking the screen with a movement still works.'),
+            value: tiltNav,
+            onChanged: (v) {
+              setState(() => tiltNav = v);
+              _saveSettings();
+              _applyTilt();
             },
           ),
           PxSwitch(

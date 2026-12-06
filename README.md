@@ -63,16 +63,18 @@ The glasses menu is sorted into **5 categories**. Tilt your head to choose, clic
 
 ### ⌚ With a watch (Wear OS)
 
-The **Hola watch app** (for example on a Galaxy Watch) is a remote control for the glasses menu:
+The **Hola watch app** (for example on a Galaxy Watch) is a remote control. It shows the same menu as the glasses: the selected mode in large, the other icons in a circle.
 
 | On the watch | In the glasses |
 |---|---|
-| Turn the bezel (or crown), or tap ▲ / ▼ | move in the menu |
-| Tap the middle | click (open) |
-| Long press the middle | long press |
-| Back key or swipe right | back (= triple click) |
+| Turn the bezel (or crown), or swipe left / right | next / previous mode (or page inside a mode) |
+| Tap the screen | click (open) |
+| Long press | long press |
+| "↩" button at the bottom, swipe down or Back key | back (= triple click) |
 
-The watch shows the selected mode. Install `Hola-montre-vX.apk` (Releases page) on the watch, for example with `adb` over Wi-Fi (watch developer options) or an installer app from the phone. Hola must be open on the phone.
+While the watch app is on screen, head movements no longer change mode or page (waking the screen with a movement still works). They can also be turned off for good: Settings → Gestures and connection → "Navigate with head tilt".
+
+Install `Hola-montre-vX.apk` (Releases page) on the watch, for example with `adb` over Wi-Fi (watch developer options) or an installer app from the phone. Hola must be open on the phone.
 
 The **home screen** shows the time, the glasses and phone batteries, and what runs in the background (unread notifications, a running timer, GPS…). The display goes to **sleep** after a while and wakes up with a small head movement.
 
@@ -266,16 +268,18 @@ Le menu des lunettes est rangé en **5 catégories**. Penche la tête pour chois
 
 ### ⌚ Avec une montre (Wear OS)
 
-L'**app Hola pour montre** (par exemple sur une Galaxy Watch) sert de télécommande au menu des lunettes :
+L'**app Hola pour montre** (par exemple sur une Galaxy Watch) sert de télécommande. Elle affiche le même menu que les lunettes : le mode sélectionné en grand, les autres pictos en cercle.
 
 | Sur la montre | Dans les lunettes |
 |---|---|
-| Tourner la lunette (ou la couronne), ou toucher ▲ / ▼ | se déplacer dans le menu |
-| Toucher le centre | clic (ouvrir) |
-| Appui long au centre | appui long |
-| Touche Retour ou glisser vers la droite | retour (= triple clic) |
+| Tourner la lunette (ou la couronne), ou glisser vers la gauche / la droite | mode suivant / précédent (ou page suivante / précédente dans un mode) |
+| Toucher l'écran | clic (ouvrir) |
+| Appui long | appui long |
+| Bouton « ↩ » en bas, glisser vers le bas ou touche Retour | retour (= triple clic) |
 
-La montre affiche le mode sélectionné. Installe `Hola-montre-vX.apk` (page Releases) sur la montre, par exemple avec `adb` en Wi-Fi (options pour développeurs de la montre) ou une app d'installation depuis le téléphone. Hola doit être ouverte sur le téléphone.
+Tant que l'app de la montre est à l'écran, les mouvements de tête ne changent plus de mode ni de page (le réveil de l'écran par un mouvement marche toujours). Ils peuvent aussi être coupés tout le temps : Réglages → Gestes et connexion → « Naviguer avec la tête ».
+
+Installe `Hola-montre-vX.apk` (page Releases) sur la montre, par exemple avec `adb` en Wi-Fi (options pour développeurs de la montre) ou une app d'installation depuis le téléphone. Hola doit être ouverte sur le téléphone.
 
 L'**écran d'accueil** affiche l'heure, la batterie des lunettes et du téléphone, et ce qui tourne en fond (notifications non lues, minuteur en cours, GPS…). L'écran se met en **veille** au bout d'un moment et se rallume d'un petit mouvement de tête.
 
