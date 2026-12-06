@@ -172,7 +172,8 @@ class MainActivity : Activity(), MessageClient.OnMessageReceivedListener {
 
     // ------------------------------------------------------------ glisser vers la droite = retour
 
-    private val swipe = GestureDetector(this, object : GestureDetector.SimpleOnGestureListener() {
+    // « by lazy » : créé après le démarrage de l'écran (sinon plantage au lancement)
+    private val swipe by lazy { GestureDetector(this, object : GestureDetector.SimpleOnGestureListener() {
         override fun onFling(e1: MotionEvent?, e2: MotionEvent, vx: Float, vy: Float): Boolean {
             val dx = e2.x - (e1?.x ?: e2.x)
             val dy = e2.y - (e1?.y ?: e2.y)
@@ -182,7 +183,7 @@ class MainActivity : Activity(), MessageClient.OnMessageReceivedListener {
             }
             return false
         }
-    })
+    }) }
 
     override fun dispatchTouchEvent(ev: MotionEvent): Boolean {
         if (swipe.onTouchEvent(ev) && ev.actionMasked == MotionEvent.ACTION_UP) {
