@@ -169,7 +169,7 @@ Every permission is optional and only asked for when you open the mode that need
 - No account, no analytics, no ads, no trackers.
 - Audio is processed in memory and **never recorded**. Meeting mode keeps only the final summary.
 - Faces and names are stored **encrypted** (Android Keystore) on your phone only.
-- Hola only goes online to: download the voice and translation models once, get the weather (Open-Meteo), get the exchange rates (European Central Bank), and load map tiles for GPS.
+- Hola only goes online to: download the voice and translation models once, get the weather (Open-Meteo), get the exchange rates (European Central Bank), card prices (TCGdex), and load map tiles for GPS.
 
 ## 🛠️ Troubleshooting
 
@@ -372,7 +372,7 @@ Chaque autorisation est facultative et n'est demandée qu'à l'ouverture du mode
 - Pas de compte, pas de statistiques, pas de pub, pas de traqueur.
 - Le son est traité en mémoire et **jamais enregistré**. Le mode Réunion ne garde que le résumé final.
 - Les visages et les prénoms sont **chiffrés** (Android Keystore), uniquement sur ton téléphone.
-- Hola ne va sur Internet que pour : télécharger une fois les modèles de voix et de traduction, la météo (Open-Meteo), les taux de change (Banque centrale européenne) et les fonds de carte du GPS.
+- Hola ne va sur Internet que pour : télécharger une fois les modèles de voix et de traduction, la météo (Open-Meteo), les taux de change (Banque centrale européenne), la cote des cartes (TCGdex) et les fonds de carte du GPS.
 
 ## 🛠️ En cas de souci
 
