@@ -24,7 +24,7 @@
 
 <p align="center"><img src="docs/img/en/banner.png" alt="Hola on the Halo display"></p>
 
-Hola turns your Halo glasses into a pocket assistant: **22 modes** (translation, live subtitles, notifications, calls, "what's that?", meeting notes, GPS and more), all drawn in a cozy pixel-art style.
+Hola turns your Halo glasses into a pocket assistant: **23 modes** (translation, live subtitles, notifications, calls, "what's that?", meeting notes, GPS and more), all drawn in a cozy pixel-art style.
 
 - 🆓 **Free, no account, no subscription, no AI tokens.**
 - 📱 **Everything runs on your phone**: speech recognition, translation, image recognition and summaries work on-device, most of them offline.
@@ -76,7 +76,7 @@ The watch shows the selected mode. Install `Hola-montre-vX.apk` (Releases page) 
 
 The **home screen** shows the time, the glasses and phone batteries, and what runs in the background (unread notifications, a running timer, GPS…). The display goes to **sleep** after a while and wakes up with a small head movement.
 
-## 🧩 The 22 modes
+## 🧩 The 23 modes
 
 ### ⭐ Favourites
 Your 5 most-used modes, updated automatically.
@@ -108,6 +108,7 @@ Your 5 most-used modes, updated automatically.
 |---|---|---|
 | **What's that?** | One click names the plant, animal, dish or object in front of you, offline. | Click: what am I looking at? |
 | **Scanner** | Reads **QR codes**: links open on the phone, Wi-Fi codes show the password. Without a QR code, it converts **foreign prices to euros** using the daily European Central Bank rates. | Click: scan · Double click: open the last link |
+| **Card value** | Look at a Pokémon card and click: Hola reads its name and number and shows its **Cardmarket price** (via TCGdex). Keeps a list with the total. | Click: price the card · Double click: other match |
 | **Read** | One click reads the text you're looking at (menu, sign, label) and translates it. | Click: read · Long press: original / translation |
 | **Photo** | One click, one photo, saved to your gallery. | Click: photo · Double click: last one |
 | **Where did I put…?** | Take a photo and say a word ("car keys", "parking level 3"). Find it later with the photo, the time and the place on a map. | Click: remember · Down: browse |
@@ -211,7 +212,7 @@ flutter build apk --release   # signed with the debug key unless HOLA_KEYSTORE i
 
 ## 🙏 Credits
 
-[Brilliant Labs SDK](https://github.com/brilliantlabsAR/brilliant_sdk) · [sherpa-onnx](https://github.com/k2-fsa/sherpa-onnx) (Parakeet, Silero VAD) · Google ML Kit · Gemini Nano · MobileFaceNet · [Open-Meteo](https://open-meteo.com) · European Central Bank · fonts Pixelify Sans and Press Start 2P (SIL OFL).
+[Brilliant Labs SDK](https://github.com/brilliantlabsAR/brilliant_sdk) · [sherpa-onnx](https://github.com/k2-fsa/sherpa-onnx) (Parakeet, Silero VAD) · Google ML Kit · Gemini Nano · MobileFaceNet · [Open-Meteo](https://open-meteo.com) · [TCGdex](https://tcgdex.dev) · European Central Bank · fonts Pixelify Sans and Press Start 2P (SIL OFL).
 
 ## ☕ Support
 
@@ -226,7 +227,7 @@ Bugs and ideas are welcome in the [issues](../../issues).
 
 <p align="center"><img src="docs/img/fr/banner.png" alt="Hola dans les lunettes Halo"></p>
 
-Hola transforme tes lunettes Halo en assistant de poche : **22 modes** (traduction, sous-titres en direct, notifications, appels, « c'est quoi ? », résumé de réunion, GPS et bien d'autres), le tout en pixel art.
+Hola transforme tes lunettes Halo en assistant de poche : **23 modes** (traduction, sous-titres en direct, notifications, appels, « c'est quoi ? », résumé de réunion, GPS et bien d'autres), le tout en pixel art.
 
 - 🆓 **Gratuit, sans compte, sans abonnement, sans token d'IA.**
 - 📱 **Tout tourne sur ton téléphone** : reconnaissance vocale, traduction, reconnaissance d'images et résumés se font sur l'appareil, la plupart sans Internet.
@@ -278,7 +279,7 @@ La montre affiche le mode sélectionné. Installe `Hola-montre-vX.apk` (page Rel
 
 L'**écran d'accueil** affiche l'heure, la batterie des lunettes et du téléphone, et ce qui tourne en fond (notifications non lues, minuteur en cours, GPS…). L'écran se met en **veille** au bout d'un moment et se rallume d'un petit mouvement de tête.
 
-## 🧩 Les 22 modes
+## 🧩 Les 23 modes
 
 ### ⭐ Favoris
 Tes 5 modes les plus utilisés, mis à jour tout seul.
@@ -310,6 +311,7 @@ Tes 5 modes les plus utilisés, mis à jour tout seul.
 |---|---|---|
 | **C'est quoi ?** | Un clic, et la plante, l'animal, le plat ou l'objet devant toi est nommé, sans Internet. | Clic : qu'est-ce que je regarde ? |
 | **Scanner** | Lit les **QR codes** : les liens s'ouvrent sur le téléphone, les codes Wi-Fi affichent le mot de passe. Sans QR code, il convertit les **prix étrangers en euros** avec les taux du jour de la Banque centrale européenne. | Clic : scanner · Double clic : ouvrir le dernier lien |
+| **Cote carte** | Regarde une carte Pokémon et clique : Hola lit son nom et son numéro et affiche sa **cote Cardmarket** (via TCGdex). Garde la liste avec le total. | Clic : estimer la carte · Double clic : autre version |
 | **Lire** | Un clic lit le texte que tu regardes (menu, panneau, étiquette) et le traduit. | Clic : lire · Appui long : original / traduction |
 | **Photo** | Un clic, une photo, enregistrée dans ta galerie. | Clic : photo · Double clic : la dernière |
 | **Où j'ai mis… ?** | Prends une photo et dis un mot (« clés de la voiture », « parking niveau 3 »). Tu la retrouves plus tard avec la photo, l'heure et l'endroit sur une carte. | Clic : retenir · Bas : parcourir |
@@ -413,7 +415,7 @@ flutter build apk --release   # signé avec la clé de debug si HOLA_KEYSTORE n'
 
 ## 🙏 Remerciements
 
-[SDK Brilliant Labs](https://github.com/brilliantlabsAR/brilliant_sdk) · [sherpa-onnx](https://github.com/k2-fsa/sherpa-onnx) (Parakeet, Silero VAD) · Google ML Kit · Gemini Nano · MobileFaceNet · [Open-Meteo](https://open-meteo.com) · Banque centrale européenne · polices Pixelify Sans et Press Start 2P (SIL OFL).
+[SDK Brilliant Labs](https://github.com/brilliantlabsAR/brilliant_sdk) · [sherpa-onnx](https://github.com/k2-fsa/sherpa-onnx) (Parakeet, Silero VAD) · Google ML Kit · Gemini Nano · MobileFaceNet · [Open-Meteo](https://open-meteo.com) · [TCGdex](https://tcgdex.dev) · Banque centrale européenne · polices Pixelify Sans et Press Start 2P (SIL OFL).
 
 ## ☕ Soutenir
 
