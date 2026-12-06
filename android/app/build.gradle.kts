@@ -84,4 +84,6 @@ dependencies {
     // « C'est quoi ? » et QR codes (modèles intégrés, hors ligne)
     implementation("com.google.mlkit:image-labeling:17.0.9")
     implementation("com.google.mlkit:barcode-scanning:17.3.0")
+    // Montre Wear OS (Galaxy Watch…) : télécommande du menu des lunettes
+    implementation("com.google.android.gms:play-services-wearable:19.0.0")
 }

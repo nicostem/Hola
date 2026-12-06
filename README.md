@@ -61,6 +61,19 @@ The glasses menu is sorted into **5 categories**. Tilt your head to choose, clic
 | Triple click | back: mode → category → categories → home screen |
 | Long press on the home screen | toggle Do not disturb |
 
+### ⌚ With a watch (Wear OS)
+
+The **Hola watch app** (for example on a Galaxy Watch) is a remote control for the glasses menu:
+
+| On the watch | In the glasses |
+|---|---|
+| Turn the bezel (or crown), or tap ▲ / ▼ | move in the menu |
+| Tap the middle | click (open) |
+| Long press the middle | long press |
+| Back key or swipe right | back (= triple click) |
+
+The watch shows the selected mode. Install `Hola-montre-vX.apk` (Releases page) on the watch, for example with `adb` over Wi-Fi (watch developer options) or an installer app from the phone. Hola must be open on the phone.
+
 The **home screen** shows the time, the glasses and phone batteries, and what runs in the background (unread notifications, a running timer, GPS…). The display goes to **sleep** after a while and wakes up with a small head movement.
 
 ## 🧩 The 22 modes
@@ -249,6 +262,19 @@ Le menu des lunettes est rangé en **5 catégories**. Penche la tête pour chois
 | Clic | ouvrir la catégorie ou le mode, puis l'action principale du mode |
 | Triple clic | retour : mode → catégorie → catégories → écran d'accueil |
 | Appui long sur l'écran d'accueil | activer / couper « Ne pas déranger » |
+
+### ⌚ Avec une montre (Wear OS)
+
+L'**app Hola pour montre** (par exemple sur une Galaxy Watch) sert de télécommande au menu des lunettes :
+
+| Sur la montre | Dans les lunettes |
+|---|---|
+| Tourner la lunette (ou la couronne), ou toucher ▲ / ▼ | se déplacer dans le menu |
+| Toucher le centre | clic (ouvrir) |
+| Appui long au centre | appui long |
+| Touche Retour ou glisser vers la droite | retour (= triple clic) |
+
+La montre affiche le mode sélectionné. Installe `Hola-montre-vX.apk` (page Releases) sur la montre, par exemple avec `adb` en Wi-Fi (options pour développeurs de la montre) ou une app d'installation depuis le téléphone. Hola doit être ouverte sur le téléphone.
 
 L'**écran d'accueil** affiche l'heure, la batterie des lunettes et du téléphone, et ce qui tourne en fond (notifications non lues, minuteur en cours, GPS…). L'écran se met en **veille** au bout d'un moment et se rallume d'un petit mouvement de tête.
 

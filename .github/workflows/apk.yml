@@ -73,11 +73,23 @@ jobs:
       - name: Renommer
         run: cp build/app/outputs/flutter-apk/app-release.apk Hola-v$VER.apk
 
+      # App montre (Wear OS) : même clé que le téléphone, sinon ils ne se parlent pas.
+      - name: Compilation de l'app montre (Wear OS)
+        env:
+          HOLA_STORE_PASSWORD: ${{ secrets.HOLA_STORE_PASSWORD }}
+          HOLA_KEY_PASSWORD: ${{ secrets.HOLA_KEY_PASSWORD }}
+        run: |
+          cd android
+          ./gradlew :wear:assembleRelease -PholaVersionName=$VER -PholaVersionCode=$CODE
+          cp ../build/wear/outputs/apk/release/wear-release.apk ../Hola-montre-v$VER.apk
+
 
       - uses: actions/upload-artifact@v4
         with:
           name: Hola-apk
-          path: Hola-v${{ env.VER }}.apk
+          path: |
+            Hola-v${{ env.VER }}.apk
+            Hola-montre-v${{ env.VER }}.apk
 
       - name: Publier (page Releases)
         if: github.ref == 'refs/heads/main' && env.HOLA_KEYSTORE != ''
@@ -85,7 +97,9 @@ jobs:
         with:
           tag_name: v${{ env.VER }}
           name: Hola v${{ env.VER }}
-          files: Hola-v${{ env.VER }}.apk
+          files: |
+            Hola-v${{ env.VER }}.apk
+            Hola-montre-v${{ env.VER }}.apk
           make_latest: true
           body: |
             Ouvre cette page sur ton téléphone et touche le fichier **.apk** pour l'installer.
